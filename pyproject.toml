@@ -16,7 +16,7 @@ gz-mindload = "gz_mindload.cognitive:main"
 Repository = "https://github.com/tvproductions/gz-mindload"
 
 [build-system]
-requires = ["uv_build==0.13.9"]
+requires = ["uv_build==0.13.12"]
 build-backend = "uv_build"
 
 [tool.uv]
@@ -28,10 +28,27 @@ module-name = "gz_mindload"
 
 [dependency-groups]
 dev = [
+    "gzlite[verification]",
     "ruff==0.17.6",
-    "ty==0.0.107",
+    "ty==1.0.0",
     "pre-commit==4.7.0",
 ]
+hygiene = [
+    "bandit==1.9.4",
+    "cohesion==1.2.0",
+    "complexipy==9.0.0",
+    "cosmic-ray==8.9.0",
+    "coverage==7.18.0",
+    "deptry==0.25.1",
+    "import-linter==2.17",
+    "interrogate==1.7.0",
+    "lizard==1.26.1",
+    "pip-audit==2.10.1",
+    "vulture==2.16",
+]
+
+[tool.uv.sources]
+gzlite = { git = "https://github.com/tvproductions/gzlite.git", rev = "417808a4f89d9b89f8610160b7a50780187bb126" }
 
 [tool.ruff]
 target-version = "py314"
