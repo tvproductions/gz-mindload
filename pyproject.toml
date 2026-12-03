@@ -48,7 +48,7 @@ hygiene = [
 ]
 
 [tool.uv.sources]
-gzlite = { git = "https://github.com/tvproductions/gzlite.git", rev = "417808a4f89d9b89f8610160b7a50780187bb126" }
+gzlite = { git = "https://github.com/tvproductions/gzlite.git", rev = "300fdf596d9109bc78a12272b458358e31162a9f" }
 
 [tool.ruff]
 target-version = "py314"
@@ -60,5 +60,21 @@ select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.ty.environment]
 python-version = "3.14"
 
+[tool.ty.analysis]
+respect-type-ignore-comments = false
+return-type-inference = "always"
+strict-equality-semantics = true
+strict-generic-narrowing = true
+
+[tool.ty.rules]
+disjoint-cast = "error"
+missing-type-argument = "error"
+redundant-condition = "error"
+unsound-return = "error"
+unused-ignore-comment = "error"
+
 [tool.ty.src]
 include = ["src", "tests"]
+
+[tool.ty.terminal]
+error-on-warning = true
