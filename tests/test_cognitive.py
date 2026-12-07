@@ -262,6 +262,50 @@ class TestTheScoredUnits(unittest.TestCase):
         with self.assertRaises(SyntaxError):
             score_cognitive("def f(:\n")
 
+    def test_functions_inside_loops_and_match_are_scored(self) -> None:
+        source = """\
+for value in ():
+    def in_loop():
+        if True:
+            pass
+else:
+    def fallback():
+        pass
+
+class Holder:
+    match 1:
+        case 1:
+            def method(self):
+                pass
+"""
+        self.assertEqual(
+            [(row.name, row.line, row.score) for row in score_cognitive(source)],
+            [("in_loop", 2, 1), ("fallback", 6, 0), ("Holder.method", 12, 0)],
+        )
+
+    def test_try_definitions_are_reported_in_source_order(self) -> None:
+        source = """\
+try:
+    pass
+except Exception:
+    def handler():
+        pass
+else:
+    def success():
+        pass
+finally:
+    def cleanup():
+        pass
+"""
+        self.assertEqual(
+            [row.name for row in score_cognitive(source)], ["handler", "success", "cleanup"]
+        )
+
+    def test_contextually_invalid_python_raises(self) -> None:
+        for source in ("return 1\n", "break\n", "continue\n"):
+            with self.subTest(source=source), self.assertRaises(SyntaxError):
+                score_cognitive(source)
+
 
 class TestTheEntryPoint(unittest.TestCase):
     """`python -m gz_mindload.cognitive`: the chores' worklist and evidence."""

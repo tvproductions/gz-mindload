@@ -192,37 +192,34 @@ class _Scorer:
 
 
 def _scored_functions(tree: ast.Module) -> list[tuple[str, _FunctionNode]]:
-    """Return (qualname, node) for each function with no enclosing function."""
+    """Return (qualname, node) in source order for functions with no enclosing function."""
     found: list[tuple[str, _FunctionNode]] = []
 
-    def visit(body: list[ast.stmt], prefix: str) -> None:
-        for statement in body:
-            if isinstance(statement, _FunctionNode):
-                found.append((f"{prefix}{statement.name}", statement))
-            elif isinstance(statement, ast.ClassDef):
-                visit(statement.body, f"{prefix}{statement.name}.")
-            elif isinstance(statement, ast.If | ast.Try | ast.TryStar | ast.With | ast.AsyncWith):
-                # Conditional and guarded definitions at module or class level.
-                for field in ("body", "orelse", "finalbody"):
-                    visit(getattr(statement, field, []), prefix)
-                for handler in getattr(statement, "handlers", []):
-                    visit(handler.body, prefix)
+    def visit(node: ast.AST, prefix: str) -> None:
+        if isinstance(node, _FunctionNode):
+            found.append((f"{prefix}{node.name}", node))
+            return
+        if isinstance(node, ast.ClassDef):
+            prefix = f"{prefix}{node.name}."
+        for child in ast.iter_child_nodes(node):
+            visit(child, prefix)
 
-    visit(tree.body, "")
-    return found
+    visit(tree, "")
+    return sorted(found, key=lambda entry: entry[1].lineno)
 
 
 def score_cognitive(source: str, filename: str = "<source>") -> list[CognitiveScore]:
     """Score every function in *source* with no enclosing function.
 
-    Raises ``SyntaxError`` when *source* does not parse; the caller decides how a
-    module that cannot be measured is reported.
+    Raises ``SyntaxError`` when Python rejects *source*.
 
     Returns:
         One score per function with no enclosing function, in source order.
 
     """
     tree = ast.parse(source, filename=filename)
+    # AST parsing accepts contextually invalid statements such as a module-level return.
+    compile(tree, filename, "exec", dont_inherit=True)
     lines = source.splitlines()
     return [
         CognitiveScore(name=name, line=node.lineno, score=_Scorer(lines, node).total())
