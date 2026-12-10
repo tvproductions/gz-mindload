@@ -173,13 +173,17 @@ class _Scorer:
         return decorators + self._signature(node, nesting) + body
 
     def _recursion(self) -> int:
-        """+1 when the function calls itself by name, or as ``self.``/``cls.`` for a method."""
+        """Look for a direct self-call by name or through ``self`` or ``cls``."""
         name = self._function.name
+        name_is_parameter = any(
+            isinstance(argument, ast.arg) and argument.arg == name
+            for argument in ast.iter_child_nodes(self._function.args)
+        )
         for node in ast.walk(self._function):
             if not isinstance(node, ast.Call):
                 continue
             func = node.func
-            if isinstance(func, ast.Name) and func.id == name:
+            if isinstance(func, ast.Name) and func.id == name and not name_is_parameter:
                 return 1
             if (
                 isinstance(func, ast.Attribute)

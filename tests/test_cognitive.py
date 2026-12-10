@@ -191,6 +191,20 @@ class TestTheIncrementRules(unittest.TestCase):
         """
         self.assertEqual(_score(source), {"fact": 2, "Tree.depth": 1})
 
+    def test_a_parameter_with_the_functions_name_is_an_ordinary_call(self) -> None:
+        for parameters in ("dispatch", "dispatch, /", "*, dispatch", "*dispatch", "**dispatch"):
+            with self.subTest(parameters=parameters):
+                source = f"def dispatch({parameters}):\n    return dispatch()\n"
+                self.assertEqual(_score(source), {"dispatch": 0})
+
+    def test_same_named_parameter_does_not_hide_recursion_through_self(self) -> None:
+        source = """
+            class Runner:
+                def dispatch(self, dispatch):
+                    return self.dispatch(dispatch)
+        """
+        self.assertEqual(_score(source), {"Runner.dispatch": 1})
+
     def test_a_default_value_is_scored_where_it_is_evaluated(self) -> None:
         # Defaults evaluate outside the body: the conditional expression is at nesting 0.
         self.assertEqual(_score("def f(a=1 if X else 2, *, b=Y or Z):\n    pass\n"), {"f": 2})
