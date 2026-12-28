@@ -1,9 +1,9 @@
 [project]
 name = "gz-mindload"
-version = "0.1.2"
+version = "0.2.0"
 description = "Cognitive complexity scorer over CPython's ast: a Python API and a CLI"
 readme = "README.md"
-requires-python = ">=3.14,<3.15"
+requires-python = ">=3.12,!=3.13.*,<3.15"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "g0" }]
@@ -28,7 +28,7 @@ module-name = "gz_mindload"
 
 [dependency-groups]
 dev = [
-    "gzlite[verification]",
+    "unittest-parallel==1.9.0",
     "ruff==0.17.8",
     "ty==1.5.0",
     "pre-commit==4.7.0",
@@ -47,18 +47,15 @@ hygiene = [
     "vulture==2.16",
 ]
 
-[tool.uv.sources]
-gzlite = { git = "https://github.com/tvproductions/gzlite.git", rev = "385ef7895dff4e4aed3325bb5cd8e3bae9f777e4" }
-
 [tool.ruff]
-target-version = "py314"
+target-version = "py312"
 line-length = 100
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "RUF"]
 
 [tool.ty.environment]
-python-version = "3.14"
+python-version = "3.12"
 
 [tool.ty.analysis]
 respect-type-ignore-comments = false

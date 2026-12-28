@@ -276,6 +276,19 @@ class TestTheScoredUnits(unittest.TestCase):
         with self.assertRaises(SyntaxError):
             score_cognitive("def f(:\n")
 
+    def test_python_312_generic_function_with_interpolation(self) -> None:
+        source = 'def render[T](value: T, ready: bool):\n    return f"{value if ready else 0}"\n'
+        scores = score_cognitive(source, "PI_Display.py")
+        self.assertEqual([(row.name, row.line, row.score) for row in scores], [("render", 1, 1)])
+
+    def test_template_strings_follow_the_running_interpreter(self) -> None:
+        source = 'def render(ready):\n    return t"{1 if ready else 0}"\n'
+        if sys.version_info < (3, 14):
+            with self.assertRaises(SyntaxError):
+                score_cognitive(source)
+        else:
+            self.assertEqual(_score(source), {"render": 1})
+
     def test_functions_inside_loops_and_match_are_scored(self) -> None:
         source = """\
 for value in ():

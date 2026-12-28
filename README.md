@@ -20,6 +20,17 @@ for record in score_cognitive(source, "module.py"):
 gz-mindload PATH...
 ```
 
+## Python support
+
+gz-mindload supports CPython 3.12 and 3.14. The scorer uses the running
+interpreter's grammar. Use Python 3.12 to check code for X-Plane (XPPython3).
+
+Run the scorer from the checkout against a plugin file with uv-managed Python.
+
+```bash
+uv run --locked --isolated --no-dev --python 3.12.16 gz-mindload --json PI_Display.py
+```
+
 ## Provenance
 
 Extracted as-is from [gzkit](https://github.com/tvproductions/gzkit) at commit
@@ -29,6 +40,14 @@ and the module named in the usage line changed.
 ## Development
 
 ```bash
+uv python install
 uv sync --locked
-uv run --locked python -m unittest discover -s tests -v
+uv run --locked unittest-parallel -s tests --buffer
+```
+
+uv uses the project's pinned CPython 3.12.16 by default. Run the same suite
+on 3.14 in an isolated environment with the same lockfile.
+
+```bash
+uv run --locked --isolated --python 3.14.11 unittest-parallel -s tests --buffer
 ```

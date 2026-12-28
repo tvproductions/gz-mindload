@@ -32,7 +32,8 @@ permissions:
 env:
   UV_MALWARE_CHECK: "1"
   UV_VERSION: "0.14.0"
-  PYTHON_VERSION: "3.14.11"
+  PYTHON_VERSION: "3.12.16"
+  COMPAT_PYTHON: "3.14.11"
   RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
 jobs:
@@ -66,7 +67,10 @@ jobs:
           uv run --locked ty check
 
       - name: Unit tests
-        run: uv run --locked python -m unittest discover -s tests -v
+        run: uv run --locked unittest-parallel -s tests --buffer
+
+      - name: Check Python 3.14 compatibility
+        run: uv run --locked --isolated --python "${{ env.COMPAT_PYTHON }}" unittest-parallel -s tests --buffer
 
   # The distributions are built here and published by `pypi` below, so the job
   # holding the publishing credential runs no build.
@@ -106,8 +110,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          uv run --isolated --no-project --with dist/*.whl gz-mindload --help > /dev/null
-          uv run --isolated --no-project --with dist/*.tar.gz gz-mindload --help > /dev/null
+          for artifact in dist/*.whl dist/*.tar.gz; do
+            uv run --managed-python --python "$PYTHON_VERSION" --isolated --no-project \
+              --with "$artifact" gz-mindload --top 1 --json src/gz_mindload/cognitive.py |
+              grep -q '"score":'
+          done
 
       - name: Upload the distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

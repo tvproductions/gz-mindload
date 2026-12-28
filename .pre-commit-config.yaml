@@ -18,10 +18,10 @@ repos:
         pass_filenames: false
         always_run: true
       - id: unittest
-        name: unittest and bootstrap verification
-        entry: uv run --locked gzlite verify --project . --focused --
+        name: Unit tests
+        entry: uv run --locked unittest-parallel -s tests --buffer
         language: system
-        pass_filenames: true
+        pass_filenames: false
         require_serial: true
         always_run: true
         stages: [pre-commit]

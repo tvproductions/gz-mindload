@@ -9,7 +9,8 @@ env:
   GIT_TERMINAL_PROMPT: '0'
   SKIP: ''
   UV_VERSION: '0.14.0'
-  PYTHON_VERSION: '3.14.11'
+  PYTHON_VERSION: '3.12.16'
+  COMPAT_PYTHON: '3.14.11'
 jobs:
   macos:
     runs-on: macos-15
@@ -43,7 +44,9 @@ jobs:
           uv --version
           uv python install --no-bin --no-registry "$PYTHON_VERSION"
           uv sync --locked
-          uv run --locked gzlite verify --project .
+          uv run --locked unittest-parallel -s tests --buffer
+      - name: Check Python 3.14 compatibility
+        run: uv run --locked --isolated --python "$COMPAT_PYTHON" unittest-parallel -s tests --buffer
       - name: Run lint, format and type checks
         env:
           SKIP: unittest
@@ -84,7 +87,9 @@ jobs:
           uv --version
           uv python install --no-bin --no-registry "$env:PYTHON_VERSION"
           uv sync --locked
-          uv run --locked gzlite verify --project .
+          uv run --locked unittest-parallel -s tests --buffer
+      - name: Check Python 3.14 compatibility
+        run: uv run --locked --isolated --python "$env:COMPAT_PYTHON" unittest-parallel -s tests --buffer
       - name: Run lint, format and type checks
         env:
           SKIP: unittest
