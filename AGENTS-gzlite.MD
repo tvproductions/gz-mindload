@@ -7,6 +7,30 @@ record evidence, and report unmet requirements and policy-approved exceptions.
 Preserve failing results. Verify installed revisions and discovery separately
 from configuration.
 
+## First check every session
+
+**In both lite and heavy, you MUST run one bounded dependency freshness check
+at the start of every work session, including on resume.** Read project
+instructions and verify native skill sources before the check. Before acting
+on the request, compare current selections with stable releases from official sources.
+
+- Check project dependencies, lockfiles, local runtimes and tools, and hook and
+  CI pins for each applicable baseline. Follow the project's approved Python
+  families and host compatibility requirements.
+- Check the adopted `gzlite` template, `superpowers`, `gz-skills`, and
+  `superpowers-backplane` independently. Use the source, version and exact SHA
+  recorded for each, and compare configured and actually loaded sources where
+  applicable. Track Backplane release and readiness while it is disabled.
+
+Reuse recent dated evidence where it still applies. In the first progress update
+after the check, flag drift, stale selections and unavailable evidence. Identify
+the maintenance needed and continue unrelated safe work if a source is unavailable.
+Use `gzs-update-dependencies` in explicit read-only freshness mode. If it is
+unavailable, follow
+`docs/engineering/verification-policy.md#session-start-freshness-is-a-check`
+and `docs/adoption.md#maintaining-the-adopted-stack` directly. Change pins,
+locks, environments and native plugin state only in separately authorized maintenance.
+
 **Resolve starter references from the source, version and exact SHA in
 `.gzlite/bundle.lock.json`.** Read the named `docs/` sections in that
 reviewed starter checkout, or use a project-owned reconciliation with recorded
@@ -31,10 +55,6 @@ of every in-scope dependency and tool, including new families.** Bare
 assessment or no-changes request. Preserve the approved Python families,
 product contracts, thresholds and evidenced exceptions in
 `docs/baseline-policy.md#dependency-maintenance-means-completed-migration`.
-At session start, do one bounded freshness check against official sources using
-applicable recent dated evidence, flag stale or unavailable results, and migrate
-only in separately authorized maintenance. Follow
-`docs/engineering/verification-policy.md#session-start-freshness-is-a-check`.
 
 ## Work and verify
 
@@ -45,21 +65,70 @@ SP's `using-superpowers` for development within those boundaries, gz-skills
 skills for project operations. Confirm actual plugin discovery before invoking
 upstream workflows. Read
 `docs/architecture.md#outer-loop-inner-loop-and-supplemental-disciplines`.
+Route routine maintenance and corrections through their owning workflows.
+Use SP design for unresolved choices that would change what gets built. Follow
+`docs/architecture.md#choose-the-workflow-that-owns-the-request`.
 The starter owns the `gzlite` plugin that provides `gzl-update`, its helper, configuration,
 provenance and policy. Keep generic workflows and skills upstream.
 
 Use direct `git` and `gh` commands. Use Python for substantive processing through
 `uv run --locked python`, honoring the exact managed pin and supported uv.
 Follow SP verification-before-completion and
-`docs/engineering/verification-policy.md`. Run each selected command in full,
-freshly, for changed behavior and affected consumers. Keep full checks for
-broad/uncertain changes, verification or dependency/workspace changes, and
-integration/release checkpoints. Keep affected/focused hook checks and full
-checks runnable. Add tests for meaningful defects at the owning seam. Review
-diff and references for documentation-only changes and use relevant changed-file,
-existing test and invented rendered checks for bounded presentation changes.
-Cite dated, input-matched historical evidence as such. Repeat affected checks
-when inputs or risk change and record scope and limits.
+`docs/engineering/verification-policy.md`. Before planning commits, read
+`docs/engineering/verification-policy.md#control-test-cost-and-repetition` and
+check what the project's hooks and final gate run. For bounded dependency
+updates, verify the locks, synced versions and affected consumers under
+`docs/engineering/verification-policy.md#verify-dependency-and-tool-updates`.
+Use affected tests or a small smoke selection for routine local work. Reuse
+matching results across hooks, CI and closeout. Exact-commit CI owns routine
+integration when configured. Run the full local gate once on the settled
+candidate when first adoption, release acceptance or broad impact requires it.
+Add tests for meaningful defects at the owning seam. Record decisions and
+results once in existing records. Link to them from handoffs and follow
+`docs/engineering/verification-policy.md#record-decisions-and-evidence-once`
+when deciding whether a separate artifact is needed.
+
+## Roadmap, release scope and changelog
+
+Use `ROADMAP.md` for future outcomes and deliberate deferrals. Use Now, Next
+and Later or the project's equivalent horizons. Link selected outcomes to
+their scope and acceptance, and name prerequisites that constrain their order.
+Use the existing backlog for tasks, release scope for version commitments,
+and work or evidence records for implementation and verification. At release
+selection and publication, review priorities and remove or archive shipped
+outcomes using release evidence. Keep unfinished outcomes visible.
+
+Add verified, committed changes to `CHANGELOG.md` as part of publication.
+Use the applicable headings Added, Changed, Deprecated, Removed, Fixed and
+Security. Keep draft notes in the release record. For existing projects,
+reconcile mixed entries with their owning records and verify publication
+before treating an entry as shipped. Preserve historical provenance, project
+owners and generated regions. Follow the reviewed starter's
+`docs/versioning.md#roadmap-and-changelog` and use `templates/ROADMAP.md`
+as an example for new or repaired roadmaps.
+
+## Handoff and resume
+
+These prompts apply to every adopter in both lanes. Use the project's existing
+handoff owner and load `gz-skills:gzs-router` and `gz-skills:gzs-session-handoff`
+from the selected gz-skills source.
+
+- `handoff` or `handoff + git sync` authorizes both steps. Use the project's
+  continuation record to save a fresh handoff and read it back. Then explicitly
+  invoke `gz-skills:gzs-git-sync` in the same turn under the project's Git procedure.
+  Run checks, commit, push and verify remote alignment and applicable CI.
+  If sync is blocked, retain the handoff and report the blocker.
+- `handoff only` ends after writing and reading back the fresh handoff locally.
+- `resume` or `resume PATH` requests execution. Read the active or named
+  handoff and its governing sources, recheck live state, and continue the
+  authorized work until completion or a concrete blocker requires input.
+
+When skills are unavailable, follow
+`docs/engineering/verification-policy.md#handoff-and-resume` directly.
+For a lite project that adopts the verified live continuation, use
+`gzlite records resume` to inspect and `gzlite records handoff` to save.
+Resolve selection, stale revision or recovery errors at the live record.
+See `docs/adoption-workflow.md#select-the-live-lite-continuation`.
 
 ## Adoption, decisions and native scope
 
@@ -76,19 +145,20 @@ disabled pending readiness and explicit adoption, report that gap, and preserve
 existing planning and handoff authority without creating a ledger or gzkit
 lifecycle.
 
-During design, execution and review in either lane, follow the
-[identified ADR policy](https://github.com/tvproductions/gzlite/blob/300fdf596d9109bc78a12272b458358e31162a9f/docs/engineering/architectural-decisions.md). Preserve its
-[immutable canonical source](https://github.com/tvproductions/gzlite/blob/300fdf596d9109bc78a12272b458358e31162a9f/docs/engineering/architectural-decisions.md) and the version, full
+Write an ADR only for an architecture decision that meets the gz-skills rule in
+the [identified ADR policy](https://github.com/tvproductions/gzlite/blob/6c3109f1c37d4c7b87ddb792013d8d6f042a122d/docs/engineering/architectural-decisions.md). Record everything
+else in its own home. An approved requirement, criterion or plan does not
+wait for an ADR. The project's other approvals still apply. Only work that
+depends on an unapproved architecture decision waits for separate explicit human
+approval of its exact edition. Keep the project's ADR collection, approval
+evidence and edition history. Preserve the policy's
+[immutable canonical source](https://github.com/tvproductions/gzlite/blob/6c3109f1c37d4c7b87ddb792013d8d6f042a122d/docs/engineering/architectural-decisions.md) and the version, full
 SHA, content hash and link/local choice in `.gzlite/bundle.lock.json`.
-Honor the selected working copy, preserve local adaptations and report source
-conflicts. Identify and retain the project's existing ADR collection and reuse
-approved entries. Obtain separate explicit human approval of the exact new or
-replacement edition before dependent implementation. Continue independent
-authorized work. Keep approval evidence and edition history with the ADR.
-General spec, plan, test or release approval does not approve an ADR. Use the
-selected gz-skills `gzs-architectural-decisions` procedure only after verifying
-its source and actual discovery. Follow `docs/adoption.md#architectural-decision-policy-access`
-during ADR policy adoption or reconciliation.
+Honor the working copy, preserve local adaptations and report source conflicts.
+Use the selected gz-skills `gzs-architectural-decisions` procedure only after
+verifying its source and actual discovery. Follow
+`docs/adoption.md#architectural-decision-policy-access` during ADR policy
+adoption or reconciliation.
 
 Install and activate only at repository/project scope. Keep installation,
 version updates and activation separate. Preserve user defaults and installs,
@@ -105,13 +175,52 @@ commands, use the reviewed starter's `uv run --locked gzlite run-opencode
 --project <root> -- <native arguments>` to make the packaged `gzl-update`
 available. Read `docs/adoption.md#opencode` for scope and discovery checks.
 
+For an opt-in Antigravity CLI pilot, follow `docs/adoption.md#antigravity-cli-workspace`
+in the reviewed starter. Stage the lock's exact Superpowers and gz-skills
+revisions in a separate checkout and verify their effective sources there.
+Use the normal development checkout for commits, hooks and `gzlite verify`.
+
+For opt-in Muse Code workspace discovery, follow
+`docs/adoption.md#muse-code-workspace` in the reviewed starter. Select the
+repository root as the workspace and verify project-owned rules and flat
+skills with per-run trust. Check effective sources in each host that reads
+the shared `.agents/skills/` directory.
+
+At startup and after Git integration, check Codex source drift even when
+older skills load. If `.codex/config.source.toml` exists, run
+`gzlite codex-activation --project ROOT` from a trusted independent install.
+Before the first conversion pull, save the verified prior binding on each
+checkout using the reviewed starter's
+`docs/adoption.md#checkout-local-codex-activation` procedure. Follow it for
+bootstrap, separate authorized activation and recovery without skills.
+Keep status and recovery accessible. Report drift and defer work requiring
+the new selection until fresh discovery verifies it.
+
 ## Python baseline and configuration
 
-Use uv-managed Python N-1 (currently 3.14.x) and the 3.12.x XPPython3 host
-exception. Verify the latest compatible patch in the approved family against
-official sources at setup/adoption, release preparation and maintenance. Pin it
-exactly in `.python-version` and CI. Test the embedded runtime separately.
-Follow `docs/baseline-policy.md#allowed-python-families`. Keep uv compatibility
+**Both lanes MUST use Pydantic Settings at the owning Python configuration
+boundary and load a real `settings.json`.** Declare and lock `pydantic-settings`
+in the configuring package. Declare the actual `module:callable` loader as
+`tool.gzlite.verify.settings_check` when implementation begins. Run
+`uv run --locked gzl runtime-settings verify --project .` in the existing test
+workflow or use `gzl verify`, which includes the same gate. A missing or invalid
+file blocks verification even before implementation.
+Document source precedence and validate operator inputs before application
+effects. Pass typed values to consumers and keep existing project, release, tool
+and host records authoritative. Exercise precedence, invalid input, redaction
+and installed behavior before adoption or release acceptance. Follow
+`docs/project-configuration.md#required-typed-settings-boundary` and
+`docs/decisions/ADR-0021-001-enforce-python-settings-conformance.md`.
+The `gzl` and `gzlite` entry points are synonyms.
+
+Use only Astral `python-build-standalone` CPython for project-selected Python
+runtimes. Set `python-preference = "only-managed"` under `[tool.uv]` and verify
+the download source and executing interpreter. Use Python N-1 (currently
+3.14.x) or standalone 3.12.x for XPPython3. Verify the latest compatible patch
+against official sources at setup/adoption, release preparation and maintenance.
+Pin it exactly in `.python-version` and CI. Test the host-owned XPPython3
+embedded runtime separately. Follow `docs/baseline-policy.md#python-distribution`
+and `docs/baseline-policy.md#allowed-python-families`. Keep uv compatibility
 minimum-only, record CI's exact tested uv separately, and let supported callers
 use their actual version with recorded provenance. Keep exact package/backend
 locks and the Python pin independent of the uv executable floor. Follow
@@ -121,7 +230,7 @@ For Python work read `docs/engineering/python.md`. Meet
 `docs/engineering/astral-alignment.md` and complete
 `docs/engineering/astral-acceptance.md` at adoption and affected reconciliation,
 using its worked migrations. Use `src/` packaging, uv_build for pure Python,
-installed imports, entry points for apps and `py.typed` for typed libraries.
+installed imports, entry points for CLI apps and `py.typed` for typed libraries.
 Centralize shared settings in root `pyproject.toml`, commit `uv.lock` and ignore
 `.venv`. For multi-package work, apply
 `docs/engineering/astral-alignment.md#workspaces` before changing workspace
@@ -132,6 +241,25 @@ Configuration-only work reports remaining refactoring. Verify effective
 configuration, tool/runtime provenance, exact environments, and source-independent
 builds and clean installed behavior. Record configuration, Python acceptance
 and native discovery separately. Evidenced departures need an owner and revisit.
+
+Apply `docs/engineering/naming-and-layout.md` in both Python adopter lanes.
+Enable stable Ruff `N` alongside the existing selection in root `pyproject.toml`
+and run ty for the selected Python family. Keep standalone projects standalone.
+For applicable pure-Python workspaces, use a packaged root, one root lock and
+`applications/` or `libraries/` role folders with member folder names matching
+their distribution names. Reject invalid member paths and normalized distribution
+name collisions through the project's routine unittest entry point.
+
+Through that same entry point, verify each distribution's direct runtime
+declarations in its own `[project.dependencies]`, including the root and imports
+under `TYPE_CHECKING`. Fail missing declarations, ambiguous import ownership and
+incomplete scans. Optional and development groups do not satisfy direct runtime
+declarations. Inventory dynamic imports and exercise their reachable paths.
+Record passing and deliberate-failure controls and clean installed-artifact
+results in `docs/engineering/astral-acceptance.md`'s project-owned record.
+Apply at new adoption and reconcile when existing adopters take this policy.
+Preserve public contracts, settings and project authorities. Resolve gaps or
+record an evidenced compatibility exception before claiming strict acceptance.
 
 At adoption and when defining or changing a product's deployment or
 configuration boundary, apply ADR-0002, `docs/project-configuration.md` and
@@ -148,7 +276,10 @@ and `docs/engineering/naming-and-layout.md`. Record informed departures once,
 preserving mandatory requirements and approved ADRs.
 
 Keep routine hooks limited to locked Ruff check/format, ty and unittest through
-pre-commit. Use `docs/engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters`
+pre-commit. Pin `unittest-parallel` in the root development dependencies and run
+full suites with its process runner. Verify discovery and failure propagation
+under `docs/engineering/verification-policy.md#control-test-cost-and-repetition`.
+Use `docs/engineering/verification-policy.md#bootstrap-and-implementation-verification-for-adopters`
 for the fixed adopter hook and automatic first-source transition. Keep existing
 coverage and workspace or embedded-host gates. Never use pytest. Run applicable deeper analyses, including C901,
 at adoption, release acceptance and on demand outside routine hooks/CI. Follow
