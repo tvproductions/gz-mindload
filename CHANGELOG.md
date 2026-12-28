@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — Unreleased
+## 0.2.0 — 2026-12-28
 
 - Support Python 3.12 for X-Plane alongside Python 3.14.
 - Exclude calls to a function’s same-named parameter from its recursion score.
